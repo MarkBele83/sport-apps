@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2e7d52">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../../icon.png">
+<link rel="apple-touch-icon" href="../../icon.png">
+<link rel="stylesheet" href="../../shared/design.css">
+<title>Tennis Score Erwachsene · iOS 1.1</title>
+</head>
+<body>
+
+<!-- ══ INSTALLATION MODAL ══ -->
+<div id="installModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">🚀 App installieren</div>
+    <div class="modal-section">
+      <div class="modal-section-content">
+        <ol>
+          <li>Öffne diese Seite in <strong>Safari</strong></li>
+          <li>Tippe auf das Share-Symbol (⬆️) unten</li>
+          <li>Scrolle nach unten und wähle <strong>"Zum Home-Bildschirm"</strong></li>
+          <li>Bestätige mit "Hinzufügen"</li>
+        </ol>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-content" style="font-size:12px;color:var(--text-light);margin:0;">
+        ✅ Die App wird mit vollem Icon und Offline-Unterstützung installiert.
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeInstallModal()">Verstanden</button>
+  </div>
+</div>
+
+<!-- ══ SETUP ══ -->
+<div id="setup" class="screen active">
+  <div class="logo">
+    <div style="font-size:34px;margin-bottom:4px">🎾</div>
+    <div class="btv">Tennis Erwachsene</div>
+    <h1>Score</h1>
+    <div class="sub">Standard-Zählweise 2026</div>
+    <div class="platform-badge"><span class="plat-icon">🍎</span> iOS · Version 1.1</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:380px;margin-top:8px;">
+    <div class="copyright-note" style="flex:1;margin:0;">© 2026 Markus Ströbele · Nutzung ohne Gewähr · Nur für private, nicht-kommerzielle Nutzung<br><a href="https://github.com/MarkBele83/sport-apps" style="color: inherit; text-decoration: none; font-size: 11px;">Open Source auf GitHub</a></div>
+    <button onclick="openInstallModal()" style="background:none;border:none;font-size:28px;cursor:pointer;padding:8px;color:var(--green);flex-shrink:0;margin-left:8px;">ℹ️</button>
+  </div>
+
+  <!-- Mode selector -->
+  <div class="toggle-row" style="width:100%;max-width:380px">
+    <button class="toggle-btn active" id="mode-einzel" onclick="setMode('einzel')" style="font-size:15px;padding:12px">🎾 Einzel</button>
+    <button class="toggle-btn" id="mode-doppel" onclick="setMode('doppel')" style="font-size:15px;padding:12px">👥 Doppel</button>
+  </div>
+
+  <!-- EINZEL setup -->
+  <div id="setup-einzel" class="setup-card">
+    <div>
+      <span class="field-label">Spieler</span>
+      <div class="name-row">
+        <div class="side-badge">Heim<br>oben</div>
+        <input type="text" id="name-home" placeholder="Name Heimspieler" maxlength="16" oninput="updateServeButtonLabels('einzel')">
+      </div>
+    </div>
+    <div>
+      <div class="name-row">
+        <div class="side-badge guest-badge">Gast<br>unten</div>
+        <input type="text" id="name-guest" placeholder="Name Gastspieler" maxlength="16" oninput="updateServeButtonLabels('einzel')">
+      </div>
+    </div>
+    <div>
+      <span class="field-label">Aufschlag zu Beginn (nach Ausknobeln)</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="serve-p1" onclick="setFirstServe('home')">🎾 Heim</button>
+        <button class="toggle-btn" id="serve-p2" onclick="setFirstServe('guest')">🎾 Gast</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOPPEL setup -->
+  <div id="setup-doppel" class="setup-card" style="display:none">
+    <div>
+      <span class="field-label">Heim-Team (oben / links)</span>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="dbl-h1" placeholder="Heim Spieler 1" maxlength="14" oninput="updateServeButtonLabels('doppel')">
+        <input type="text" id="dbl-h2" placeholder="Heim Spieler 2" maxlength="14" oninput="updateServeButtonLabels('doppel')">
+      </div>
+    </div>
+    <div>
+      <span class="field-label">Gast-Team (unten / rechts)</span>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="dbl-g1" placeholder="Gast Spieler 1" maxlength="14" oninput="updateServeButtonLabels('doppel')">
+        <input type="text" id="dbl-g2" placeholder="Gast Spieler 2" maxlength="14" oninput="updateServeButtonLabels('doppel')">
+      </div>
+    </div>
+    <div>
+      <span class="field-label">Welches Team schlägt zuerst auf?</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="dbl-serve-home" onclick="setDblFirstServe('home')">🎾 Heim</button>
+        <button class="toggle-btn" id="dbl-serve-guest" onclick="setDblFirstServe('guest')">🎾 Gast</button>
+      </div>
+    </div>
+    <div>
+      <span class="field-label">Erster Aufschläger im Heim-Team</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="dbl-first-h1" onclick="setDblFirstPlayer('home',1)">Spieler 1</button>
+        <button class="toggle-btn" id="dbl-first-h2" onclick="setDblFirstPlayer('home',2)">Spieler 2</button>
+      </div>
+    </div>
+    <div>
+      <span class="field-label">Erster Aufschläger im Gast-Team</span>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="dbl-first-g1" onclick="setDblFirstPlayer('guest',1)">Spieler 1</button>
+        <button class="toggle-btn" id="dbl-first-g2" onclick="setDblFirstPlayer('guest',2)">Spieler 2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3rd set format -->
+  <div class="setup-card" style="max-width:380px;padding:12px 16px;">
+    <span class="field-label">3. Satz / bei Gleichstand 1:1</span>
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="fmt-satz" onclick="setThirdSetFormat('3. Satz')">📋 3. Satz</button>
+      <button class="toggle-btn" id="fmt-mt" onclick="setThirdSetFormat('Match-Tiebreak')">⚡ Match-Tiebreak</button>
+    </div>
+  </div>
+
+  <button class="btn-setup-swap" onclick="swapSetupSides()">⇄ Startseiten tauschen (nach Ausknobeln)</button>
+
+  <div class="rules-box">
+    <strong>Standard Tennis Regeln</strong>
+    6-Spiele-Sätze · 2 Spiele Vorsprung · Einstand bei 40:40 · Vorteil (1 Punkt gewinnt Spiel) · 6:6 → Tiebreak bis 7 (2 Punkte Abstand) · 3. Satz: normaler Satz oder Match-Tiebreak bis 10 · Seitenwechsel nach jedem ungeraden Spielstand (1, 3, 5, 7, 9 …) + nach jedem Satz
+  </div>
+
+  <div style="display:flex;gap:8px;width:100%;max-width:380px">
+    <button class="btn-rules-open" style="flex:1" onclick="rulesReturnTarget='setup'; showScreen('rules')">📋 Regelguide</button>
+    <button class="btn-rules-open" style="flex:1" onclick="rulesReturnTarget='setup'; showScreen('howto')">📱 Bedienung</button>
+  </div>
+  <button class="btn-start" id="btn-start" onclick="startGame()">▶ Einzel starten</button>
+</div>
+
+<!-- ══ SCORE ══ -->
+<div id="score" class="screen">
+  <div class="score-header">
+    <div class="title">ERWACHSENE</div>
+    <div class="status" id="phase-label">Satz 1</div>
+    <div class="header-btns">
+      <button class="btn-header back" onclick="goToSetup()">← Namen</button>
+      <button class="btn-header" onclick="showMenu()">Menü</button>
+    </div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="scoreboard-header">
+      <span>Spieler</span><span>S1</span><span>S2</span><span id="sb-header-s3">S3</span><span>Spiel</span>
+    </div>
+    <div class="scoreboard-row">
+      <div class="player-label-cell">
+        <span class="player-side-tag heim">Heim</span>
+        <span class="player-name-sb" id="sb-name-home">–</span>
+      </div>
+      <div class="set-score" id="sb-s1-home">–</div>
+      <div class="set-score" id="sb-s2-home">–</div>
+      <div class="set-score" id="sb-s3-home">–</div>
+      <div class="game-score" id="sb-game-home">0</div>
+    </div>
+    <div class="scoreboard-row">
+      <div class="player-label-cell">
+        <span class="player-side-tag gast">Gast</span>
+        <span class="player-name-sb" id="sb-name-guest">–</span>
+      </div>
+      <div class="set-score" id="sb-s1-guest">–</div>
+      <div class="set-score" id="sb-s2-guest">–</div>
+      <div class="set-score" id="sb-s3-guest">–</div>
+      <div class="game-score" id="sb-game-guest">0</div>
+    </div>
+  </div>
+
+  <div class="phase-banner normal" id="phase-banner">Satz 1 · Min. 6 Spiele · 2 Vorsprung · Einstand möglich</div>
+  <div class="side-change-banner" id="side-banner">⇄ SEITENWECHSEL ⇄</div>
+
+  <div class="court-area" id="court-area">
+    <div class="player-zone home" id="zone-home" onclick="scorePoint('home')">
+      <div class="serve-dot"></div>
+      <div class="zone-top-row">
+        <span class="zone-heim-gast heim">Heim</span>
+        <span class="zone-side-label" id="side-home">◀ Links</span>
+      </div>
+      <div class="zone-name" id="zone-name-home">Heimspieler</div>
+      <div class="point-display" id="point-home">0</div>
+      <div class="serve-side-hint" id="serve-hint-home"></div>
+      <div class="tap-hint" id="tap-home">▲ Tippen für Punkt</div>
+    </div>
+    <div class="player-zone guest" id="zone-guest" onclick="scorePoint('guest')">
+      <div class="serve-dot"></div>
+      <div class="zone-top-row">
+        <span class="zone-heim-gast gast">Gast</span>
+        <span class="zone-side-label" id="side-guest">▶ Rechts</span>
+      </div>
+      <div class="zone-name" id="zone-name-guest">Gastspieler</div>
+      <div class="point-display" id="point-guest">0</div>
+      <div class="serve-side-hint" id="serve-hint-guest"></div>
+      <div class="tap-hint" id="tap-guest">▼ Tippen für Punkt</div>
+    </div>
+  </div>
+
+  <div class="court-area" id="court-doppel" style="display:none">
+    <div class="player-zone home dbl-team-zone" id="dbl-zone-home" onclick="scorePoint('home')">
+      <div class="serve-dot"></div>
+      <div class="zone-top-row">
+        <span class="zone-heim-gast heim">Heim</span>
+        <span class="zone-side-label" id="dbl-side-home">◀ Links</span>
+      </div>
+      <div class="dbl-players-row">
+        <div class="dbl-player-slot" id="dbl-h1-slot">
+          <div class="dbl-player-name" id="dbl-h1-name">H1</div>
+          <div class="dbl-player-pos" id="dbl-h1-pos">–</div>
+          <div class="dbl-serve-badge" id="dbl-h1-serve" style="display:none">🎾</div>
+        </div>
+        <div class="dbl-player-slot" id="dbl-h2-slot">
+          <div class="dbl-player-name" id="dbl-h2-name">H2</div>
+          <div class="dbl-player-pos" id="dbl-h2-pos">–</div>
+          <div class="dbl-serve-badge" id="dbl-h2-serve" style="display:none">🎾</div>
+        </div>
+      </div>
+      <div class="dbl-serve-info serve-side-hint" id="dbl-home-serve-info"></div>
+      <div class="point-display dbl-point" id="dbl-point-home">0</div>
+    </div>
+    <div class="player-zone guest dbl-team-zone" id="dbl-zone-guest" onclick="scorePoint('guest')">
+      <div class="serve-dot"></div>
+      <div class="zone-top-row">
+        <span class="zone-heim-gast gast">Gast</span>
+        <span class="zone-side-label" id="dbl-side-guest">▶ Rechts</span>
+      </div>
+      <div class="dbl-players-row">
+        <div class="dbl-player-slot" id="dbl-g1-slot">
+          <div class="dbl-player-name" id="dbl-g1-name">G1</div>
+          <div class="dbl-player-pos" id="dbl-g1-pos">–</div>
+          <div class="dbl-serve-badge" id="dbl-g1-serve" style="display:none">🎾</div>
+        </div>
+        <div class="dbl-player-slot" id="dbl-g2-slot">
+          <div class="dbl-player-name" id="dbl-g2-name">G2</div>
+          <div class="dbl-player-pos" id="dbl-g2-pos">–</div>
+          <div class="dbl-serve-badge" id="dbl-g2-serve" style="display:none">🎾</div>
+        </div>
+      </div>
+      <div class="dbl-serve-info serve-side-hint" id="dbl-guest-serve-info"></div>
+      <div class="point-display dbl-point" id="dbl-point-guest">0</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn-undo" onclick="undoPoint()">↩ Rückgängig</button>
+    <button class="btn-side-change" onclick="manualSwapSides()">⇄ Seiten<br>wechseln</button>
+    <button class="btn-serve-manual" onclick="manualToggleServe()">🎾 Aufschlag<br>wechseln</button>
+    <button class="btn-serve-manual" id="btn-player-change" onclick="manualTogglePlayer()" style="display:none">🔄 Spieler<br>wechseln</button>
+  </div>
+</div>
+
+<!-- ══ RULES ══ -->
+<div id="rules" class="screen">
+  <div class="rules-header">
+    <button class="btn-rules-back" onclick="returnFromRules()">← Zurück</button>
+    <h2>🎾 Regelguide Erwachsene</h2>
+  </div>
+  <div class="rules-content">
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">🔢</span><span class="rule-card-title">Zählweise</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Punkte: <strong>0 → 15 → 30 → 40 → Einstand → Vorteil → Spiel</strong></div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Ein <strong>Satz</strong> geht bis mindestens 6 Spiele mit <strong>2 Spielen Vorsprung</strong> (z.B. 6:4, 7:5).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei <strong>6:6</strong> → Tiebreak bis 7 Punkte (mind. 2 Punkte Vorsprung nötig).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Gespielt werden <strong>2 Gewinnsätze</strong> (Best of 3). Wer zuerst 2 Sätze gewinnt, gewinnt das Match.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei 1:1 Sätzen: entweder <strong>normaler 3. Satz</strong> oder <strong>Match-Tiebreak bis 10</strong> (je nach Vereinbarung).</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">⚖️</span><span class="rule-card-title">Einstand & Vorteil (bei 40:40)</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei <strong>40:40</strong> zeigt die App <strong>„E"</strong> (Einstand). Das Spiel geht weiter, bis jemand 2 Punkte in Folge führt.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Gewinnt ein Spieler den nächsten Punkt: <strong>Vorteil</strong> — die App zeigt <strong>„Vor"</strong> auf seiner Seite.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Gewinnt der Spieler mit Vorteil den nächsten Punkt → <strong>Spiel gewonnen</strong>.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Gewinnt der andere Spieler → zurück zu <strong>Einstand (E)</strong>.</div></div>
+        <div class="rule-highlight"><strong>Anzeige in der App</strong>„E" = Einstand (beide 40) · „Vor" = Vorteil (Spieler vorne im Spiel) · „40" = der andere Spieler</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">🎯</span><span class="rule-card-title">Aufschlag</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Jeder Spieler hat <strong>2 Aufschläge</strong> pro Punkt.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Aufschlag erfolgt <strong>diagonal</strong> ins gegnerische Aufschlagfeld — abwechselnd von rechts (Deuce) und links (Ad).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Berührt der Ball die <strong>Netzkante</strong> beim Aufschlag → Wiederholung (kein Fehler).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Der Aufschlag wechselt <strong>nach jedem Spiel</strong> — auch über das Satzende hinweg. Nach einem Tiebreak schlägt zuerst auf, wer im Tiebreak den ersten Punkt returniert hat.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Beim aufschlagenden Spieler steht gut sichtbar <strong>🎾 Aufschlag von RECHTS</strong> bzw. <strong>LINKS</strong> (aus Sicht des Aufschlägers, darunter Deuce/Ad) — auch im Tiebreak.</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">⇄</span><span class="rule-card-title">Seitenwechsel</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Seitenwechsel wenn die <strong>Gesamtzahl gespielter Spiele im Satz ungerade</strong> ist: also nach Spielstand 1, 3, 5, 7, 9, 11 …</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Nach <strong>jedem Satz</strong> wechseln die Spieler die Seite.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Im Tiebreak: Seitenwechsel nach jeweils <strong>6 gespielten Punkten</strong> (6, 12, 18, …).</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">⚡</span><span class="rule-card-title">Tiebreak (bei 6:6)</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei <strong>6:6</strong> im Satz wird ein Tiebreak gespielt.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Gespielt bis <strong>7 Punkte</strong> mit mindestens 2 Punkten Vorsprung (z.B. 7:5, 8:6, …).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Aufschlagreihenfolge:</strong> Der Spieler, der als nächstes drankäme, schlägt den ersten Punkt auf (von rechts). Dann wechselt der Aufschlag nach jeweils 2 Punkten.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Seitenwechsel im Tiebreak nach <strong>6 gespielten Punkten</strong>.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Der Tiebreak-Stand (z.B. 4:3) wird in der App mit den großen Zahlen und im Scoreboard angezeigt.</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">🏆</span><span class="rule-card-title">3. Satz / Match-Tiebreak</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Option 1 — 3. Satz:</strong> Normaler Satz wie Sätze 1 und 2 (bis 6 Spiele, Tiebreak bei 6:6).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Option 2 — Match-Tiebreak:</strong> Beim Stand 1:1 Sätze wird ein Match-Tiebreak bis 10 Punkte gespielt (mind. 2 Punkte Abstand).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Die Wahl erfolgt <strong>vor dem Spiel</strong> im Setup-Bildschirm.</div></div>
+        <div class="rule-highlight"><strong>Empfehlung</strong>Match-Tiebreak (Champions-TB): ideal für zeitkritische Spiele oder Vereinsturniere. 3. Satz: für klassisches Format.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">👥</span><span class="rule-card-title">Doppel</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Zählweise und Sätze wie im Einzel.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Aufschlag-Rotation:</strong> Alle 4 Spieler wechseln sich in fester Reihenfolge ab, z.B. H1 → G1 → H2 → G2.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Die <strong>Returnspieler</strong> behalten ihre feste Seite (Deuce/Ad) für den gesamten Satz.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Im neuen Satz darf jedes Team die Aufschlagreihenfolge und die Returnseiten neu wählen.</div></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="rules-footer">Standard Tennis · Erwachsene · Version 1.1<br>© 2026 Markus Ströbele · Nutzung ohne Gewähr · Nur für private, nicht-kommerzielle Nutzung</div>
+</div>
+
+<!-- ══ HOW-TO ══ -->
+<div id="howto" class="screen">
+  <div class="rules-header">
+    <button class="btn-rules-back" onclick="returnFromRules()">← Zurück</button>
+    <h2>📱 Bedienungsanleitung</h2>
+  </div>
+  <div class="rules-content">
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">🚀</span><span class="rule-card-title">Spiel starten</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Einzel</strong> oder <strong>Doppel</strong> auswählen.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Namen</strong> eingeben (oder leer lassen für „Heim" / „Gast").</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Aufschlag</strong> festlegen (wer schlägt zuerst auf?).</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>3. Satz</strong> oder <strong>Match-Tiebreak</strong> wählen — für den Fall 1:1 Sätze.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Mit <strong>⇄ Startseiten tauschen</strong> Feldhälften anpassen.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Auf <strong>▶ Einzel / Doppel starten</strong> tippen.</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">👆</span><span class="rule-card-title">Punkte zählen</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Obere Hälfte</strong> = Heim, <strong>untere Hälfte</strong> = Gast — einfach auf die Hälfte des Punktgewinners tippen.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Der <strong>gelbe Punkt</strong> (🟡) zeigt, wer aufschlägt. Der gelbe Hinweis darunter zeigt die Aufschlagseite.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei <strong>40:40</strong>: App zeigt „E" (Einstand). Weiterspielen — beim Vorteil erscheint „Vor" auf der betreffenden Seite.</div></div>
+        <div class="rule-highlight"><strong>Anzeige verstehen</strong>E = Einstand (beide gleich bei 40) · Vor = Vorteil (dieser Spieler ist vorne)</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">↩</span><span class="rule-card-title">Fehler korrigieren</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>↩ Rückgängig</strong> macht den letzten Punkt rückgängig — mehrfach tippen für mehrere Schritte.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>🎾 Aufschlag wechseln</strong> korrigiert den Aufschlag manuell.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>⇄ Seiten wechseln</strong> korrigiert die Seitenanzeige manuell.</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">⇄</span><span class="rule-card-title">Automatische Hinweise</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei <strong>Seitenwechsel</strong> erscheint automatisch ein grünes Banner und ein Hinweisfenster.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Bei <strong>Satzende</strong> erscheint ein Ergebnisfenster mit dem Satzergebnis.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Das <strong>Banner oben</strong> zeigt immer den aktuellen Spielabschnitt (Satz, Tiebreak, Match-Tiebreak).</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">🍎</span><span class="rule-card-title">iPhone-Tipps</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div>App zum <strong>Home-Bildschirm hinzufügen</strong>: Safari → Teilen-Symbol (↗) → „Zum Home-Bildschirm".</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>Dann startet die App wie eine native App — ohne Browser-Leiste, im Vollbild.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Auto-Lock deaktivieren</strong> (Einstellungen → Bildschirm & Helligkeit) damit der Bildschirm nicht ausgeht.</div></div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-card-header"><span class="rule-card-icon">🔒</span><span class="rule-card-title">Datenschutz</span></div>
+      <div class="rule-card-body">
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Keine Datenübertragung</strong> — alles bleibt auf dem Gerät.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Keine Anmeldung</strong>, keine Tracker, keine Werbung.</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div><strong>Open Source</strong> auf GitHub verfügbar.</div></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="rules-footer">Tennis Score Erwachsene · iOS 1.1<br>© 2026 Markus Ströbele · Nutzung ohne Gewähr · Nur für private, nicht-kommerzielle Nutzung</div>
+</div>
+
+<!-- ══ WINNER ══ -->
+<div id="winner" class="screen">
+  <div class="trophy">🏆</div>
+  <h2>Sieger</h2>
+  <div class="winner-name" id="winner-name">–</div>
+  <div class="final-score-display">
+    <div class="score-line" id="ws-score-line">–</div>
+    <div class="score-detail" id="ws-score-detail">–</div>
+  </div>
+  <div class="winner-btns">
+    <button class="btn-pdf" onclick="exportPDF()">📄 Ergebnis als PDF</button>
+    <button class="btn-new-match" onclick="newMatch()">Neues Spiel starten</button>
+  </div>
+</div>
+
+<!-- PDF hidden area -->
+<div id="pdf-area"></div>
+
+<!-- Modal: Tiebreak Seitenwahl (Doppel only — Einzel startet automatisch) -->
+<div class="modal-overlay" id="modal-tbside">
+  <div class="modal">
+    <div style="font-size:36px;margin-bottom:6px">⚡</div>
+    <h2 id="tbside-modal-title">Tiebreak!</h2>
+    <p id="tbside-text">Tiebreak wird gespielt.</p>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="closeTBModal()">Los geht's ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Seitenwechsel -->
+<div class="modal-overlay" id="modal-side">
+  <div class="modal">
+    <div style="font-size:40px;margin-bottom:8px">⇄</div>
+    <h2>Seitenwechsel!</h2>
+    <p id="side-modal-text">Die Spieler wechseln jetzt die Seite.</p>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="closeSideModal()">Verstanden ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Set -->
+<div class="modal-overlay" id="modal-set">
+  <div class="modal">
+    <h2 id="ms-title">Satz!</h2>
+    <p id="ms-text"></p>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="closeSetModal()">Weiter ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Menu -->
+<div class="modal-overlay" id="modal-menu">
+  <div class="modal">
+    <h2>Menü</h2>
+    <p id="menu-score-text" style="margin-bottom:14px">–</p>
+    <div class="btn-row" style="flex-direction:column;gap:8px">
+      <button class="btn-primary" onclick="closeMenu()">Weiterspielen</button>
+      <button class="btn-secondary" style="padding:12px;font-size:14px" onclick="openFromMenu('rules')">📋 Regelguide</button>
+      <button class="btn-secondary" style="padding:12px;font-size:14px" onclick="openFromMenu('howto')">📱 Bedienung</button>
+      <button class="btn-secondary" style="padding:12px;font-size:14px" onclick="goToSetupFromMenu()">← Namen ändern</button>
+      <button class="btn-secondary" style="padding:12px;font-size:14px;color:#c00" onclick="confirmNewMatch()">Neues Spiel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Orientation hint -->
+<div id="orientation-hint">
+  <div class="ohint-icon">📱</div>
+  <div class="ohint-title">Bitte drehen!</div>
+  <div class="ohint-text">Diese App ist für den Hochformat-Modus optimiert. Bitte drehe dein Gerät.</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  ADULT TENNIS SCORING
+//  Deuce/Advantage · 6-Spiele-Sätze · Tiebreak bei 6:6
+// ══════════════════════════════════════════════
+const POINTS = ['0','15','30','40'];
+
+let firstServeSetup = 'home';
+let thirdSetFormatSetup = '3. Satz'; // '3. Satz' | 'Match-Tiebreak'
+let state = {}, history = [];
+let matchResult = null;
+
+function setFirstServe(side) {
+  firstServeSetup = side;
+  document.getElementById('serve-p1').classList.toggle('active', side === 'home');
+  document.getElementById('serve-p2').classList.toggle('active', side === 'guest');
+}
+
+function setThirdSetFormat(fmt) {
+  thirdSetFormatSetup = fmt;
+  document.getElementById('fmt-satz').classList.toggle('active', fmt === '3. Satz');
+  document.getElementById('fmt-mt').classList.toggle('active', fmt === 'Match-Tiebreak');
+}
+
+// ── State ──────────────────────────────────────
+function freshState(nameHome, nameGuest) {
+  return {
+    names: { home: nameHome || 'Heim', guest: nameGuest || 'Gast' },
+    sets: { home: 0, guest: 0 },
+    setScores: [],
+    currentSet: 1,
+    games: { home: 0, guest: 0 },
+    gamesInSet: 0,
+    setFirstServer: firstServeSetup,
+    serving: firstServeSetup,
+    points: { home: 0, guest: 0 },
+    advantage: null, // null | 'home' | 'guest'
+    phase: 'set',
+    tbPoints: { home: 0, guest: 0 },
+    tbTotal: 0,
+    sidesSwapped: false,
+    visualSwapped: false,
+    pointInGame: 0, // 0=Deuce/rechts, 1=Ad/links, …
+    thirdSetFormat: thirdSetFormatSetup,
+    finished: false,
+  };
+}
+
+// ── Navigation ─────────────────────────────────
+function goToSetup() {
+  if (state.finished) { showScreen('setup'); return; }
+  if (confirm('Zum Setup zurück? Der aktuelle Spielstand bleibt gespeichert.')) {
+    showScreen('setup');
+  }
+}
+function goToSetupFromMenu() { closeMenu(); goToSetup(); }
+
+let setupSidesSwapped = false;
+function swapSetupSides() {
+  setupSidesSwapped = !setupSidesSwapped;
+  const btn = document.querySelector('.btn-setup-swap');
+  btn.textContent = setupSidesSwapped
+    ? '⇄ Heim unten / Gast oben (tippen zum Zurücksetzen)'
+    : '⇄ Startseiten tauschen (nach Ausknobeln)';
+  btn.style.background = setupSidesSwapped ? 'var(--yellow-bg)' : '';
+  btn.style.borderColor = setupSidesSwapped ? '#f0d070' : '';
+  btn.style.color = setupSidesSwapped ? '#9a7000' : '';
+}
+
+function manualSwapSides() {
+  history.push(JSON.parse(JSON.stringify(state)));
+  if (currentMode === 'doppel') { dblSwapSides(); renderDoppel(); }
+  else { swapSides(); renderAll(); }
+}
+
+function updateServeButtonLabels(mode) {
+  if (mode === 'einzel') {
+    const h = document.getElementById('name-home').value.trim() || 'Spieler 1';
+    const g = document.getElementById('name-guest').value.trim() || 'Spieler 2';
+    document.getElementById('serve-p1').textContent = `🎾 ${h}`;
+    document.getElementById('serve-p2').textContent = `🎾 ${g}`;
+  } else if (mode === 'doppel') {
+    const h1 = document.getElementById('dbl-h1').value.trim() || 'Spieler 1';
+    const h2 = document.getElementById('dbl-h2').value.trim() || 'Spieler 2';
+    document.getElementById('dbl-first-h1').textContent = h1;
+    document.getElementById('dbl-first-h2').textContent = h2;
+    const g1 = document.getElementById('dbl-g1').value.trim() || 'Spieler 1';
+    const g2 = document.getElementById('dbl-g2').value.trim() || 'Spieler 2';
+    document.getElementById('dbl-first-g1').textContent = g1;
+    document.getElementById('dbl-first-g2').textContent = g2;
+  }
+}
+
+function startMatch() {
+  const h = document.getElementById('name-home').value.trim() || 'Spieler 1';
+  const g = document.getElementById('name-guest').value.trim() || 'Spieler 2';
+  state = freshState(h, g);
+  if (setupSidesSwapped) { state.sidesSwapped = true; state.visualSwapped = true; }
+  history = [];
+  matchResult = null;
+  currentMode = 'einzel';
+  showCourt('einzel');
+  showScreen('score');
+  renderAll();
+}
+
+function newMatch() {
+  document.getElementById('court-area').style.display = '';
+  document.getElementById('court-doppel').style.display = 'none';
+  currentMode = 'einzel';
+  setMode('einzel');
+  showScreen('setup');
+}
+function confirmNewMatch() { closeMenu(); if (confirm('Neues Spiel starten?')) newMatch(); }
+
+// ── Side change ────────────────────────────────
+function checkSideChange() {
+  return state.gamesInSet % 2 === 1;
+}
+
+function swapSides() {
+  state.sidesSwapped = !state.sidesSwapped;
+  state.visualSwapped = !state.visualSwapped;
+}
+
+// ── Scoring (Einzel) ───────────────────────────
+function scorePoint(player) {
+  if (currentMode === 'doppel') { dblScorePoint(player); return; }
+  if (state.finished) return;
+  history.push(JSON.parse(JSON.stringify(state)));
+  if (state.phase === 'tiebreak' || state.phase === 'matchtb') scoreTBPoint(player);
+  else scoreNormalPoint(player);
+}
+
+function scoreNormalPoint(player) {
+  const h = state.points.home, g = state.points.guest;
+
+  // Deuce / Advantage state
+  if (h === 3 && g === 3) {
+    if (state.advantage === null) {
+      state.advantage = player;
+    } else if (state.advantage === player) {
+      winGame(player);
+      return;
+    } else {
+      state.advantage = null; // back to deuce
+    }
+    state.pointInGame++;
+    renderAll();
+    return;
+  }
+
+  state.points[player]++;
+  state.pointInGame++;
+
+  if (state.points.home === 3 && state.points.guest === 3) {
+    state.advantage = null;
+    renderAll();
+    return;
+  }
+  if (state.points[player] > 3) winGame(player);
+  else renderAll();
+}
+
+function winGame(player) {
+  state.points = { home: 0, guest: 0 };
+  state.advantage = null;
+  state.pointInGame = 0;
+  state.games[player]++;
+  state.gamesInSet++;
+  switchServe();
+
+  const h = state.games.home, g = state.games.guest;
+
+  // Tiebreak at 6:6
+  if (h === 6 && g === 6) {
+    state.tbFirstServer = state.serving; // für Aufschlag im nächsten Satz
+    const sc = checkSideChange();
+    if (sc) {
+      swapSides();
+      triggerSideModal(() => {
+        state.phase = 'tiebreak';
+        state.tbPoints = { home: 0, guest: 0 };
+        state.tbTotal = 0;
+        renderAll();
+      });
+    } else {
+      state.phase = 'tiebreak';
+      state.tbPoints = { home: 0, guest: 0 };
+      state.tbTotal = 0;
+      renderAll();
+    }
+    return;
+  }
+
+  // Set won: min 6 games, diff >= 2
+  const ahead = Math.max(h, g), diff = ahead - Math.min(h, g);
+  if (ahead >= 6 && diff >= 2) {
+    const sc = checkSideChange();
+    if (sc) { swapSides(); triggerSideModal(() => winSet(player)); }
+    else winSet(player);
+    return;
+  }
+
+  if (checkSideChange()) { swapSides(); triggerSideModal(() => renderAll()); }
+  else renderAll();
+}
+
+function scoreTBPoint(player) {
+  const isMatch = state.phase === 'matchtb';
+  const target = isMatch ? 10 : 7;
+
+  state.tbPoints[player]++;
+  state.tbTotal++;
+  state.pointInGame++; // Aufschlagseite wechselt nach jedem Punkt
+
+  // Serve: switch after point 1, then every 2
+  if (state.tbTotal === 1 || (state.tbTotal > 1 && (state.tbTotal - 1) % 2 === 0)) switchServe();
+
+  // Side change every 6 points
+  if (state.tbTotal > 0 && state.tbTotal % 6 === 0) {
+    swapSides();
+    const h = state.tbPoints.home, g = state.tbPoints.guest;
+    if (!(Math.max(h,g) >= target && Math.abs(h-g) >= 2)) {
+      triggerSideModal(() => renderAll()); return;
+    }
+  }
+
+  const h = state.tbPoints.home, g = state.tbPoints.guest;
+  if (Math.max(h,g) >= target && Math.abs(h-g) >= 2) {
+    const winner = h > g ? 'home' : 'guest';
+    if (isMatch) winMatch(winner); else winSet(winner, true);
+    return;
+  }
+  renderAll();
+}
+
+function winSet(player, fromTB = false) {
+  const sc = { home: state.games.home, guest: state.games.guest };
+  if (fromTB) sc.tb = { home: state.tbPoints.home, guest: state.tbPoints.guest };
+  state.setScores.push(sc);
+  state.sets[player]++;
+  const setNum = state.currentSet;
+  const line = `${sc.home}:${sc.guest}${fromTB ? ` (TB ${sc.tb.home}:${sc.tb.guest})` : ''}`;
+
+  state.games = { home: 0, guest: 0 };
+  state.points = { home: 0, guest: 0 };
+  state.advantage = null;
+  state.tbPoints = { home: 0, guest: 0 };
+  state.tbTotal = 0;
+  state.pointInGame = 0;
+  state.gamesInSet = 0;
+  state.phase = 'set';
+  state.currentSet++;
+  swapSides();
+  // Aufschlag wechselt über das Satzende hinweg weiter: winGame() hat bereits
+  // gewechselt. Nach einem Tiebreak (zählt wie ein Spiel) schlägt zuerst auf,
+  // wer im Tiebreak den ersten Punkt returniert hat.
+  if (fromTB) state.serving = state.tbFirstServer === 'home' ? 'guest' : 'home';
+  state.setFirstServer = state.serving;
+
+  if (state.sets[player] === 2) {
+    showSetModal(`Satz ${setNum}: ${state.names[player]}!`, `${line}\n\n⇄ Seitenwechsel!`, () => winMatch(player));
+    return;
+  }
+
+  if (state.sets.home === 1 && state.sets.guest === 1) {
+    if (state.thirdSetFormat === 'Match-Tiebreak') {
+      state.phase = 'matchtb';
+      state.tbPoints = { home: 0, guest: 0 };
+      state.tbTotal = 0;
+      showSetModal(`Satz ${setNum}: ${state.names[player]}!`, `${line}\n\n⇄ Seitenwechsel!\n→ Match-Tiebreak bis 10`, () => renderAll());
+    } else {
+      showSetModal(`Satz ${setNum}: ${state.names[player]}!`, `${line}\n\n⇄ Seitenwechsel!\n→ 3. Satz`, () => renderAll());
+    }
+    return;
+  }
+
+  showSetModal(`Satz ${setNum}: ${state.names[player]}!`, `${line}\n\n⇄ Seitenwechsel!`, () => renderAll());
+}
+
+function winMatch(player) {
+  state.finished = true;
+  const loser = player === 'home' ? 'guest' : 'home';
+  const parts = state.setScores.map(s => `${s.home}:${s.guest}${s.tb ? ` (TB ${s.tb.home}:${s.tb.guest})` : ''}`);
+  if (state.phase === 'matchtb') parts.push(`MT ${state.tbPoints.home}:${state.tbPoints.guest}`);
+
+  matchResult = {
+    winner: state.names[player], loser: state.names[loser],
+    winnerSide: player === 'home' ? 'Heim' : 'Gast',
+    loserSide: player === 'home' ? 'Gast' : 'Heim',
+    sets: { winner: state.sets[player], loser: state.sets[loser] },
+    setScores: state.setScores,
+    mtPoints: state.phase === 'matchtb' ? { home: state.tbPoints.home, guest: state.tbPoints.guest } : null,
+    scoreParts: parts,
+    date: new Date().toLocaleDateString('de-DE', { weekday:'long', year:'numeric', month:'long', day:'numeric' }),
+    time: new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }),
+    names: state.names,
+  };
+
+  document.getElementById('winner-name').textContent = state.names[player];
+  document.getElementById('ws-score-line').textContent = parts.join('   ');
+  let detail = `${state.names.home} (Heim) vs. ${state.names.guest} (Gast)`;
+  detail += `\nSätze: ${state.sets.home}:${state.sets.guest}`;
+  document.getElementById('ws-score-detail').textContent = detail;
+  showScreen('winner');
+}
+
+// Aufschlagseite: gerade Punktzahl im Spiel/Tiebreak = rechts (Deuce), ungerade = links (Ad)
+function serveSideText(pointInGame) {
+  return (pointInGame || 0) % 2 === 0
+    ? { side: 'RECHTS', word: 'Deuce' }
+    : { side: 'LINKS', word: 'Ad' };
+}
+// Hinweis steht in beiden Zonen; sichtbar ist er nur in der Zone mit .serving –
+// so blendet er per CSS gleichzeitig mit dem Aufschlag-Ball (.serve-dot) über.
+function setServeHint(el, pointInGame, prefix) {
+  el.textContent = '';
+  const s = serveSideText(pointInGame);
+  const main = document.createElement('div');
+  main.className = 'serve-side-main';
+  main.append(prefix + ' ');
+  const strong = document.createElement('strong');
+  strong.textContent = s.side;
+  main.append(strong);
+  const sub = document.createElement('div');
+  sub.className = 'serve-side-sub';
+  sub.textContent = `${s.word}-Seite · aus Sicht des Aufschlägers`;
+  el.append(main, sub);
+}
+
+function switchServe() { state.serving = state.serving === 'home' ? 'guest' : 'home'; }
+
+function manualToggleServe() {
+  history.push(JSON.parse(JSON.stringify(state)));
+  if (currentMode === 'doppel') {
+    const currentTeam = dblState.rotation[dblState.rotationIdx][0];
+    do { dblState.rotationIdx = (dblState.rotationIdx + 1) % 4; }
+    while (dblState.rotation[dblState.rotationIdx][0] === currentTeam);
+    dblState.servingTeam = dblState.rotation[dblState.rotationIdx][0];
+    renderDoppel();
+  } else {
+    switchServe();
+    renderAll();
+  }
+}
+
+function manualTogglePlayer() {
+  history.push(JSON.parse(JSON.stringify(state)));
+  const idx = dblState.rotationIdx;
+  const partnerIdx = (idx + 2) % 4;
+  const tmp = dblState.rotation[idx][1];
+  dblState.rotation[idx][1] = dblState.rotation[partnerIdx][1];
+  dblState.rotation[partnerIdx][1] = tmp;
+  dblState.servingTeam = dblState.rotation[idx][0];
+  renderDoppel();
+}
+
+function undoPoint() {
+  if (!history.length) return;
+  if (currentMode === 'doppel') {
+    dblState = history.pop();
+    state = dblState;
+  } else {
+    state = history.pop();
+  }
+  document.getElementById('modal-side').classList.remove('active');
+  if (currentMode === 'doppel') renderDoppel(); else renderAll();
+}
+
+// ── PDF Export ─────────────────────────────────
+function exportPDF() {
+  if (!matchResult) return;
+  const r = matchResult;
+  let setRows = '';
+  r.setScores.forEach((s, i) => {
+    const tbNote = s.tb ? `Tiebreak ${s.tb.home}:${s.tb.guest}` : '–';
+    setRows += `<tr>
+      <td>Satz ${i+1}</td>
+      <td style="text-align:center;font-weight:600">${s.home}</td>
+      <td style="text-align:center;font-weight:600">${s.guest}</td>
+      <td>${tbNote}</td>
+    </tr>`;
+  });
+  if (r.mtPoints) {
+    setRows += `<tr>
+      <td>Match-Tiebreak</td>
+      <td style="text-align:center;font-weight:600">${r.mtPoints.home}</td>
+      <td style="text-align:center;font-weight:600">${r.mtPoints.guest}</td>
+      <td>Bis 10 Punkte</td>
+    </tr>`;
+  }
+  const html = `
+    <h1>🎾 Tennis · Spielergebnis (Erwachsene)</h1>
+    <div class="pdf-sub">${r.date} · ${r.time} Uhr</div>
+    <table>
+      <tr><th>Spieler</th><th style="text-align:center">Heim/Gast</th><th style="text-align:center">Sätze</th><th>Ergebnis</th></tr>
+      <tr class="${r.winnerSide === 'Heim' ? 'winner-row' : ''}">
+        <td><strong>${r.names.home}</strong>${r.winnerSide === 'Heim' ? ' 🏆' : ''}</td>
+        <td style="text-align:center">Heim</td>
+        <td style="text-align:center;font-size:20px;font-weight:700">${r.sets.winner}</td>
+        <td>${r.winnerSide === 'Heim' ? '<strong>Sieger</strong>' : ''}</td>
+      </tr>
+      <tr class="${r.winnerSide === 'Gast' ? 'winner-row' : ''}">
+        <td><strong>${r.names.guest}</strong>${r.winnerSide === 'Gast' ? ' 🏆' : ''}</td>
+        <td style="text-align:center">Gast</td>
+        <td style="text-align:center;font-size:20px;font-weight:700">${r.sets.loser}</td>
+        <td>${r.winnerSide === 'Gast' ? '<strong>Sieger</strong>' : ''}</td>
+      </tr>
+    </table>
+    <table>
+      <tr><th>Abschnitt</th><th style="text-align:center">${r.names.home} (Heim)</th><th style="text-align:center">${r.names.guest} (Gast)</th><th>Bemerkung</th></tr>
+      ${setRows}
+    </table>
+    <div class="pdf-result">Sieger: ${r.winner} (${r.winnerSide})</div>
+    <div style="font-size:14px;color:#4a6455">Ergebnis: ${r.scoreParts.join('  ·  ')}</div>
+    <div class="pdf-footer">Erstellt mit Tennis Score Erwachsene (iOS 1.1)<br>© 2026 Markus Ströbele · Nutzung ohne Gewähr · Nur für private, nicht-kommerzielle Nutzung</div>
+  `;
+  document.getElementById('pdf-area').innerHTML = html;
+  const slug = s => s.replace(/\s+/g, '-');
+  const filename = `Tennis-Score_${slug(r.names.home)}_${slug(r.names.guest)}_iOS-1.1`;
+  const originalTitle = document.title;
+  document.title = filename;
+  setTimeout(() => { window.print(); document.title = originalTitle; }, 300);
+}
+
+// ── Render (Einzel) ────────────────────────────
+function renderAll() {
+  const { names, serving, phase, games, points, tbPoints, sets, setScores, currentSet, sidesSwapped, gamesInSet } = state;
+
+  document.getElementById('zone-name-home').textContent = names.home;
+  document.getElementById('zone-name-guest').textContent = names.guest;
+  document.getElementById('sb-name-home').textContent = names.home;
+  document.getElementById('sb-name-guest').textContent = names.guest;
+
+  document.querySelector('.court-area').classList.toggle('swapped', !!state.visualSwapped);
+
+  const homeLeft = !sidesSwapped;
+  document.getElementById('side-home').textContent = homeLeft ? '◀ Links' : 'Rechts ▶';
+  document.getElementById('side-guest').textContent = homeLeft ? '▶ Rechts' : '◀ Links';
+
+  // Aufschlagseite aus Sicht des Aufschlägers (gerade = rechts/Deuce, ungerade = links/Ad)
+  setServeHint(document.getElementById('serve-hint-home'), state.pointInGame, '🎾 Aufschlag von');
+  setServeHint(document.getElementById('serve-hint-guest'), state.pointInGame, '🎾 Aufschlag von');
+
+  document.getElementById('zone-home').classList.toggle('serving', serving === 'home');
+  document.getElementById('zone-guest').classList.toggle('serving', serving === 'guest');
+
+  // Point display (Einstand/Vorteil)
+  if (phase === 'tiebreak' || phase === 'matchtb') {
+    document.getElementById('point-home').textContent = tbPoints.home;
+    document.getElementById('point-guest').textContent = tbPoints.guest;
+    document.getElementById('sb-game-home').textContent = tbPoints.home;
+    document.getElementById('sb-game-guest').textContent = tbPoints.guest;
+  } else {
+    const h = points.home, g = points.guest;
+    let dispHome, dispGuest;
+    if (h === 3 && g === 3) {
+      if (state.advantage === 'home')       { dispHome = 'Vor'; dispGuest = '40'; }
+      else if (state.advantage === 'guest') { dispHome = '40';  dispGuest = 'Vor'; }
+      else                                   { dispHome = 'E';   dispGuest = 'E'; }
+    } else {
+      dispHome  = POINTS[h] || '0';
+      dispGuest = POINTS[g] || '0';
+    }
+    document.getElementById('point-home').textContent = dispHome;
+    document.getElementById('point-guest').textContent = dispGuest;
+    document.getElementById('sb-game-home').textContent = games.home;
+    document.getElementById('sb-game-guest').textContent = games.guest;
+  }
+
+  // Scoreboard set columns
+  const s3label = state.thirdSetFormat === 'Match-Tiebreak' ? 'MT' : 'S3';
+  document.getElementById('sb-header-s3').textContent = s3label;
+
+  const cols = ['s1','s2','s3'];
+  for (let i = 0; i < 3; i++) {
+    const sc = setScores[i];
+    const hEl = document.getElementById(`sb-${cols[i]}-home`);
+    const gEl = document.getElementById(`sb-${cols[i]}-guest`);
+    if (sc !== undefined) {
+      const tbH = sc.tb ? `(${sc.tb.home})` : '';
+      const tbG = sc.tb ? `(${sc.tb.guest})` : '';
+      hEl.innerHTML = sc.home + (tbH ? `<span class="tb-small">${tbH}</span>` : '');
+      gEl.innerHTML = sc.guest + (tbG ? `<span class="tb-small">${tbG}</span>` : '');
+      const w = sc.home > sc.guest ? 'home' : (sc.guest > sc.home ? 'guest' : (sc.tb && sc.tb.home > sc.tb.guest ? 'home' : 'guest'));
+      hEl.className = 'set-score' + (w==='home' ? ' won' : '');
+      gEl.className = 'set-score' + (w==='guest' ? ' won' : '');
+    } else if (i === currentSet - 1) {
+      if (phase === 'matchtb') {
+        hEl.textContent = 'MT'; gEl.textContent = 'MT';
+      } else if (phase === 'tiebreak') {
+        hEl.textContent = games.home; gEl.textContent = games.guest;
+      } else {
+        hEl.textContent = '–'; gEl.textContent = '–';
+      }
+      hEl.className = 'set-score current'; gEl.className = 'set-score current';
+    } else {
+      hEl.textContent = '–'; gEl.textContent = '–';
+      hEl.className = 'set-score';
+    }
+  }
+
+  const maxSet = state.thirdSetFormat === '3. Satz' ? 3 : 2;
+  const phLabel = phase==='matchtb' ? 'Match-Tiebreak' : phase==='tiebreak' ? 'Tiebreak' : `Satz ${Math.min(currentSet, maxSet)}`;
+  document.getElementById('phase-label').textContent = phLabel;
+
+  const banner = document.getElementById('phase-banner');
+  if (phase==='matchtb') {
+    banner.textContent = 'Match-Tiebreak · Bis 10 · 2 Pkte Abstand · Seitenwechsel bei 6';
+    banner.className = 'phase-banner matchtb';
+  } else if (phase==='tiebreak') {
+    banner.textContent = 'Tiebreak · Bis 7 · 2 Punkte Abstand · Seitenwechsel bei 6';
+    banner.className = 'phase-banner tiebreak';
+  } else {
+    const ein = (points.home === 3 && points.guest === 3)
+      ? (state.advantage ? ' · Vorteil' : ' · Einstand')
+      : '';
+    banner.textContent = `Satz ${Math.min(currentSet,maxSet)} · Min. 6 Spiele · 2 Vorsprung${ein}`;
+    banner.className = 'phase-banner normal';
+  }
+
+  const showSideBanner = (phase==='set'||phase==='tiebreak') && gamesInSet % 2 === 1;
+  document.getElementById('side-banner').classList.toggle('visible', showSideBanner);
+
+  document.getElementById('menu-score-text').textContent =
+    `${names.home} (Heim) ${sets.home}:${sets.guest} ${names.guest} (Gast)\nSpiele: ${games.home}:${games.guest}\nAufschlag: ${names[serving]}\n${names.home}: ${homeLeft?'Links':'Rechts'} · ${names.guest}: ${homeLeft?'Rechts':'Links'}`;
+}
+
+// ── Modals ─────────────────────────────────────
+let sideModalCb = null, setModalCb = null, tbModalCb = null;
+
+function triggerSideModal(cb) {
+  sideModalCb = cb;
+  const isTB = state.phase === 'tiebreak' || state.phase === 'matchtb';
+  let reason;
+  if (currentMode === 'doppel') {
+    const isDblTB = dblState.phase === 'tiebreak' || dblState.phase === 'matchtb';
+    if (isDblTB) {
+      const tbType = dblState.phase === 'matchtb' ? 'Match-Tiebreak' : 'Tiebreak';
+      reason = `${tbType}: ${dblState.tbPoints.home}:${dblState.tbPoints.guest} (${dblState.tbTotal} Punkte)`;
+    } else {
+      reason = `Spielstand: ${dblState.games.home}:${dblState.games.guest} (${dblState.gamesInSet} Spiele)`;
+    }
+  } else {
+    if (isTB) {
+      const tbType = state.phase === 'matchtb' ? 'Match-Tiebreak' : 'Tiebreak';
+      reason = `${tbType}: ${state.tbPoints.home}:${state.tbPoints.guest} (${state.tbTotal} Punkte)`;
+    } else {
+      reason = `Spielstand: ${state.games.home}:${state.games.guest} (${state.gamesInSet} Spiele)`;
+    }
+  }
+  document.getElementById('side-modal-text').textContent = `${reason}\n\nDie Spieler wechseln jetzt die Seite!`;
+  if (currentMode === 'doppel') renderDoppel(); else renderAll();
+  document.getElementById('modal-side').classList.add('active');
+}
+
+function closeSideModal() {
+  document.getElementById('modal-side').classList.remove('active');
+  if (sideModalCb) { sideModalCb(); sideModalCb = null; }
+}
+
+function closeTBModal() {
+  document.getElementById('modal-tbside').classList.remove('active');
+  if (tbModalCb) { tbModalCb(); tbModalCb = null; }
+}
+
+function showSetModal(title, text, cb) {
+  document.getElementById('ms-title').textContent = title;
+  document.getElementById('ms-text').textContent = text;
+  setModalCb = cb;
+  document.getElementById('modal-set').classList.add('active');
+}
+
+function closeSetModal() {
+  document.getElementById('modal-set').classList.remove('active');
+  if (setModalCb) { setModalCb(); setModalCb = null; }
+}
+
+function showMenu() { renderAll(); document.getElementById('modal-menu').classList.add('active'); }
+function closeMenu() { document.getElementById('modal-menu').classList.remove('active'); }
+
+let rulesReturnTarget = 'setup';
+function openFromMenu(screenId) { closeMenu(); rulesReturnTarget = 'score'; showScreen(screenId); }
+function returnFromRules() {
+  const target = rulesReturnTarget;
+  rulesReturnTarget = 'setup';
+  showScreen(target);
+  if (target === 'score') renderCurrent();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.addEventListener('dblclick', e => e.preventDefault());
+function renderCurrent() { if (currentMode === 'doppel') renderDoppel(); else renderAll(); }
+function showCourt(mode) {
+  document.getElementById('court-area').style.display   = mode === 'einzel' ? '' : 'none';
+  document.getElementById('court-doppel').style.display = mode === 'doppel' ? '' : 'none';
+  document.getElementById('btn-player-change').style.display = mode === 'doppel' ? '' : 'none';
+}
+window.addEventListener('resize', () => { if (document.getElementById('score').classList.contains('active')) renderCurrent(); });
+
+// ── Install modal ──────────────────────────────
+function openInstallModal() { document.getElementById('installModal').classList.add('active'); }
+function closeInstallModal() { document.getElementById('installModal').classList.remove('active'); }
+
+// ══════════════════════════════════════════════
+//  MODE (Einzel / Doppel)
+// ══════════════════════════════════════════════
+let currentMode = 'einzel';
+let dblFirstServe = 'home';
+let dblFirstPlayer = { home: 1, guest: 1 };
+
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('mode-einzel').classList.toggle('active', m === 'einzel');
+  document.getElementById('mode-doppel').classList.toggle('active', m === 'doppel');
+  document.getElementById('setup-einzel').style.display = m === 'einzel' ? '' : 'none';
+  document.getElementById('setup-doppel').style.display = m === 'doppel' ? '' : 'none';
+  document.getElementById('btn-start').textContent = m === 'einzel' ? '▶ Einzel starten' : '▶ Doppel starten';
+}
+
+function setDblFirstServe(side) {
+  dblFirstServe = side;
+  document.getElementById('dbl-serve-home').classList.toggle('active', side === 'home');
+  document.getElementById('dbl-serve-guest').classList.toggle('active', side === 'guest');
+}
+
+function setDblFirstPlayer(team, n) {
+  dblFirstPlayer[team] = n;
+  document.getElementById(`dbl-first-${team === 'home' ? 'h' : 'g'}1`).classList.toggle('active', n === 1);
+  document.getElementById(`dbl-first-${team === 'home' ? 'h' : 'g'}2`).classList.toggle('active', n === 2);
+}
+
+function startGame() {
+  if (currentMode === 'doppel') startDoppel();
+  else startMatch();
+}
+
+// ══════════════════════════════════════════════
+//  DOPPEL STATE
+// ══════════════════════════════════════════════
+let dblState = null;
+
+function freshDblState(names) {
+  const servingTeam = dblFirstServe;
+  const homeFirst = dblFirstPlayer.home - 1;
+  const guestFirst = dblFirstPlayer.guest - 1;
+  let rotation;
+  if (servingTeam === 'home') {
+    rotation = [['home',homeFirst],['guest',guestFirst],['home',1-homeFirst],['guest',1-guestFirst]];
+  } else {
+    rotation = [['guest',guestFirst],['home',homeFirst],['guest',1-guestFirst],['home',1-homeFirst]];
+  }
+  const recvTeam = servingTeam === 'home' ? 'guest' : 'home';
+  const recvFirstIdx = dblFirstPlayer[recvTeam] - 1;
+  const recvSides = {};
+  recvSides[recvFirstIdx] = 'right';
+  recvSides[1 - recvFirstIdx] = 'left';
+
+  return {
+    mode: 'doppel',
+    names,
+    sets: { home: 0, guest: 0 },
+    setScores: [],
+    currentSet: 1,
+    games: { home: 0, guest: 0 },
+    gamesInSet: 0,
+    points: { home: 0, guest: 0 },
+    advantage: null,
+    phase: 'set',
+    tbPoints: { home: 0, guest: 0 },
+    tbTotal: 0,
+    sidesSwapped: false,
+    visualSwapped: false,
+    finished: false,
+    rotation,
+    rotationIdx: 0,
+    pointInGame: 0,
+    recvSides,
+    servingTeam,
+    setFirstRotIdx: 0,
+    setFirstRecvSides: {...recvSides},
+    setFirstServer: servingTeam,
+    thirdSetFormat: thirdSetFormatSetup,
+  };
+}
+
+function startDoppel() {
+  const h1 = document.getElementById('dbl-h1').value.trim() || 'Spieler 1';
+  const h2 = document.getElementById('dbl-h2').value.trim() || 'Spieler 2';
+  const g1 = document.getElementById('dbl-g1').value.trim() || 'Spieler 1';
+  const g2 = document.getElementById('dbl-g2').value.trim() || 'Spieler 2';
+  const names = { home: [h1,h2], guest: [g1,g2] };
+  dblState = freshDblState(names);
+  if (setupSidesSwapped) { dblState.sidesSwapped = true; dblState.visualSwapped = true; }
+  history = [];
+  matchResult = null;
+  currentMode = 'doppel';
+  showCourt('doppel');
+  state = dblState;
+  showScreen('score');
+  renderDoppel();
+}
+
+function dblCurrentServer() { return dblState.rotation[dblState.rotationIdx % 4]; }
+
+function dblAdvanceServer() {
+  dblState.rotationIdx = (dblState.rotationIdx + 1) % 4;
+  dblState.pointInGame = 0;
+  dblState.servingTeam = dblState.rotation[dblState.rotationIdx % 4][0];
+}
+
+function dblCheckSideChange() { return dblState.gamesInSet % 2 === 1; }
+
+function dblSwapSides() {
+  dblState.sidesSwapped = !dblState.sidesSwapped;
+  dblState.visualSwapped = !dblState.visualSwapped;
+}
+
+function dblWinGame(player) {
+  dblState.points = { home: 0, guest: 0 };
+  dblState.advantage = null;
+  dblState.games[player]++;
+  dblState.gamesInSet++;
+  dblAdvanceServer();
+
+  const h = dblState.games.home, g = dblState.games.guest;
+
+  // Tiebreak at 6:6
+  if (h === 6 && g === 6) {
+    dblState.tbFirstRotIdx = dblState.rotationIdx; // für Aufschlag im nächsten Satz
+    const sc = dblCheckSideChange();
+    if (sc) {
+      dblSwapSides();
+      triggerSideModal(() => {
+        dblState.phase = 'tiebreak';
+        dblState.tbPoints = { home: 0, guest: 0 };
+        dblState.tbTotal = 0;
+        renderDoppel();
+      });
+    } else {
+      dblState.phase = 'tiebreak';
+      dblState.tbPoints = { home: 0, guest: 0 };
+      dblState.tbTotal = 0;
+      renderDoppel();
+    }
+    return;
+  }
+
+  const ahead = Math.max(h,g), diff = ahead - Math.min(h,g);
+  if (ahead >= 6 && diff >= 2) {
+    const sc = dblCheckSideChange();
+    if (sc) { dblSwapSides(); triggerSideModal(() => dblWinSet(player)); }
+    else dblWinSet(player);
+    return;
+  }
+
+  if (dblCheckSideChange()) { dblSwapSides(); triggerSideModal(() => renderDoppel()); }
+  else renderDoppel();
+}
+
+function dblWinSet(player, fromTB = false) {
+  const sc = { home: dblState.games.home, guest: dblState.games.guest };
+  if (fromTB) sc.tb = { home: dblState.tbPoints.home, guest: dblState.tbPoints.guest };
+  dblState.setScores.push(sc);
+  dblState.sets[player]++;
+  const setNum = dblState.currentSet;
+  const line = `${sc.home}:${sc.guest}${fromTB ? ` (TB ${sc.tb.home}:${sc.tb.guest})` : ''}`;
+
+  dblState.games = { home: 0, guest: 0 };
+  dblState.points = { home: 0, guest: 0 };
+  dblState.advantage = null;
+  dblState.tbPoints = { home: 0, guest: 0 };
+  dblState.tbTotal = 0;
+  dblState.pointInGame = 0;
+  dblState.gamesInSet = 0;
+  dblState.phase = 'set';
+  dblState.currentSet++;
+  dblSwapSides();
+  // Rotation läuft über das Satzende weiter (dblWinGame hat bereits weitergerückt).
+  // Nach einem Tiebreak (zählt wie ein Spiel): Nachfolger des Tiebreak-Eröffners
+  // in der Reihenfolge — also das Team, das im Tiebreak zuerst returniert hat.
+  if (fromTB) {
+    dblState.rotationIdx = (dblState.tbFirstRotIdx + 1) % 4;
+    dblState.servingTeam = dblState.rotation[dblState.rotationIdx][0];
+  }
+  dblState.setFirstRotIdx = dblState.rotationIdx;
+
+  if (dblState.sets[player] === 2) {
+    showSetModal(`Satz ${setNum}: ${dblState.names[player].join(' / ')}!`,
+      `${line}\n\n⇄ Seitenwechsel!`, () => dblWinMatch(player));
+    return;
+  }
+
+  if (dblState.sets.home === 1 && dblState.sets.guest === 1) {
+    if (dblState.thirdSetFormat === 'Match-Tiebreak') {
+      dblState.phase = 'matchtb';
+      dblState.tbPoints = { home: 0, guest: 0 };
+      dblState.tbTotal = 0;
+      showSetModal(`Satz ${setNum}: ${dblState.names[player].join(' / ')}!`,
+        `${line}\n\n⇄ Seitenwechsel!\n→ Match-Tiebreak bis 10`, () => renderDoppel());
+    } else {
+      showSetModal(`Satz ${setNum}: ${dblState.names[player].join(' / ')}!`,
+        `${line}\n\n⇄ Seitenwechsel!\n→ 3. Satz`, () => renderDoppel());
+    }
+    return;
+  }
+
+  showSetModal(`Satz ${setNum}: ${dblState.names[player].join(' / ')}!`,
+    `${line}\n\n⇄ Seitenwechsel!`, () => renderDoppel());
+}
+
+function dblWinMatch(player) {
+  dblState.finished = true;
+  const loser = player === 'home' ? 'guest' : 'home';
+  const parts = dblState.setScores.map(s => `${s.home}:${s.guest}${s.tb ? ` (TB ${s.tb.home}:${s.tb.guest})` : ''}`);
+  if (dblState.phase === 'matchtb') parts.push(`MT ${dblState.tbPoints.home}:${dblState.tbPoints.guest}`);
+
+  matchResult = {
+    winner: dblState.names[player].join(' / '),
+    loser: dblState.names[loser].join(' / '),
+    winnerSide: player === 'home' ? 'Heim' : 'Gast',
+    loserSide: player === 'home' ? 'Gast' : 'Heim',
+    sets: { home: dblState.sets.home, guest: dblState.sets.guest },
+    setScores: dblState.setScores,
+    mtPoints: dblState.phase === 'matchtb' ? { home: dblState.tbPoints.home, guest: dblState.tbPoints.guest } : null,
+    scoreParts: parts,
+    date: new Date().toLocaleDateString('de-DE', { weekday:'long', year:'numeric', month:'long', day:'numeric' }),
+    time: new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }),
+    names: { home: dblState.names.home.join(' / '), guest: dblState.names.guest.join(' / ') },
+    modus: 'Doppel',
+  };
+
+  document.getElementById('winner-name').textContent = dblState.names[player].join(' / ');
+  document.getElementById('ws-score-line').textContent = parts.join('   ');
+  document.getElementById('ws-score-detail').textContent =
+    `${dblState.names.home.join(' / ')} (Heim) vs. ${dblState.names.guest.join(' / ')} (Gast)\nSätze: ${dblState.sets.home}:${dblState.sets.guest}`;
+  showScreen('winner');
+}
+
+// ── Doppel score point ─────────────────────────
+function dblScorePoint(player) {
+  if (dblState.finished) return;
+  history.push(JSON.parse(JSON.stringify(dblState)));
+  if (dblState.phase === 'tiebreak' || dblState.phase === 'matchtb') dblScoreTBPoint(player);
+  else dblScoreNormalPoint(player);
+}
+
+function dblScoreNormalPoint(player) {
+  const h = dblState.points.home, g = dblState.points.guest;
+
+  // Deuce / Advantage
+  if (h === 3 && g === 3) {
+    if (dblState.advantage === null) {
+      dblState.advantage = player;
+    } else if (dblState.advantage === player) {
+      dblWinGame(player);
+      return;
+    } else {
+      dblState.advantage = null;
+    }
+    dblState.pointInGame++;
+    renderDoppel();
+    return;
+  }
+
+  dblState.points[player]++;
+  dblState.pointInGame++;
+
+  if (dblState.points.home === 3 && dblState.points.guest === 3) {
+    dblState.advantage = null;
+    renderDoppel();
+    return;
+  }
+
+  if (dblState.points[player] > 3) dblWinGame(player);
+  else renderDoppel();
+}
+
+function dblScoreTBPoint(player) {
+  const isMatch = dblState.phase === 'matchtb';
+  const target = isMatch ? 10 : 7;
+  dblState.tbPoints[player]++;
+  dblState.tbTotal++;
+
+  // Aufschlagseite läuft im Tiebreak über den Aufschlägerwechsel weiter
+  // (dblAdvanceServer setzt pointInGame sonst auf 0 zurück).
+  const nextPointInGame = dblState.pointInGame + 1;
+  if (dblState.tbTotal === 1 || (dblState.tbTotal > 1 && (dblState.tbTotal - 1) % 2 === 0)) dblAdvanceServer();
+  dblState.pointInGame = nextPointInGame;
+
+  if (dblState.tbTotal > 0 && dblState.tbTotal % 6 === 0) {
+    dblSwapSides();
+    const h = dblState.tbPoints.home, g = dblState.tbPoints.guest;
+    if (!(Math.max(h,g) >= target && Math.abs(h-g) >= 2)) {
+      triggerSideModal(() => renderDoppel()); return;
+    }
+  }
+
+  const h = dblState.tbPoints.home, g = dblState.tbPoints.guest;
+  if (Math.max(h,g) >= target && Math.abs(h-g) >= 2) {
+    const winner = h > g ? 'home' : 'guest';
+    if (isMatch) dblWinMatch(winner); else dblWinSet(winner, true);
+    return;
+  }
+  renderDoppel();
+}
+
+// ── Doppel render ──────────────────────────────
+function renderDoppel() {
+  const ds = dblState;
+  if (!ds) return;
+
+  document.getElementById('sb-name-home').textContent = ds.names.home.join(' / ');
+  document.getElementById('sb-name-guest').textContent = ds.names.guest.join(' / ');
+  document.getElementById('sb-name-home').className = 'player-name-sb dbl-team';
+  document.getElementById('sb-name-guest').className = 'player-name-sb dbl-team';
+
+  const srv = dblCurrentServer();
+  document.getElementById('dbl-zone-home').classList.toggle('serving', srv[0] === 'home');
+  document.getElementById('dbl-zone-guest').classList.toggle('serving', srv[0] === 'guest');
+  document.getElementById('court-doppel').classList.toggle('swapped', !!ds.visualSwapped);
+
+  const homeLeft = !ds.visualSwapped;
+  document.getElementById('dbl-side-home').textContent = homeLeft ? '◀ Links' : 'Rechts ▶';
+  document.getElementById('dbl-side-guest').textContent = homeLeft ? '▶ Rechts' : '◀ Links';
+
+  // Point display (Einstand/Vorteil)
+  if (ds.phase === 'tiebreak' || ds.phase === 'matchtb') {
+    document.getElementById('dbl-point-home').textContent = ds.tbPoints.home;
+    document.getElementById('dbl-point-guest').textContent = ds.tbPoints.guest;
+    document.getElementById('sb-game-home').textContent = ds.tbPoints.home;
+    document.getElementById('sb-game-guest').textContent = ds.tbPoints.guest;
+  } else {
+    const h = ds.points.home, g = ds.points.guest;
+    let dispHome, dispGuest;
+    if (h === 3 && g === 3) {
+      if (ds.advantage === 'home')       { dispHome = 'Vor'; dispGuest = '40'; }
+      else if (ds.advantage === 'guest') { dispHome = '40';  dispGuest = 'Vor'; }
+      else                                { dispHome = 'E';   dispGuest = 'E'; }
+    } else {
+      dispHome  = POINTS[h] || '0';
+      dispGuest = POINTS[g] || '0';
+    }
+    document.getElementById('dbl-point-home').textContent = dispHome;
+    document.getElementById('dbl-point-guest').textContent = dispGuest;
+    document.getElementById('sb-game-home').textContent = ds.games.home;
+    document.getElementById('sb-game-guest').textContent = ds.games.guest;
+  }
+
+  // Set score columns
+  const s3label = ds.thirdSetFormat === 'Match-Tiebreak' ? 'MT' : 'S3';
+  document.getElementById('sb-header-s3').textContent = s3label;
+
+  const cols = ['s1','s2','s3'];
+  for (let i = 0; i < 3; i++) {
+    const sc = ds.setScores[i];
+    const hEl = document.getElementById(`sb-${cols[i]}-home`);
+    const gEl = document.getElementById(`sb-${cols[i]}-guest`);
+    if (sc !== undefined) {
+      const tbH = sc.tb ? `(${sc.tb.home})` : '';
+      const tbG = sc.tb ? `(${sc.tb.guest})` : '';
+      hEl.innerHTML = sc.home + (tbH ? `<span class="tb-small">${tbH}</span>` : '');
+      gEl.innerHTML = sc.guest + (tbG ? `<span class="tb-small">${tbG}</span>` : '');
+      const w = sc.home > sc.guest ? 'home' : 'guest';
+      hEl.className = 'set-score' + (w==='home' ? ' won' : '');
+      gEl.className = 'set-score' + (w==='guest' ? ' won' : '');
+    } else if (i === ds.currentSet - 1) {
+      if (ds.phase === 'matchtb') { hEl.textContent = 'MT'; gEl.textContent = 'MT'; }
+      else if (ds.phase === 'tiebreak') { hEl.textContent = ds.games.home; gEl.textContent = ds.games.guest; }
+      else { hEl.textContent = '–'; gEl.textContent = '–'; }
+      hEl.className = 'set-score current'; gEl.className = 'set-score current';
+    } else {
+      hEl.textContent = '–'; gEl.textContent = '–';
+      hEl.className = 'set-score';
+    }
+  }
+
+  const maxSet = ds.thirdSetFormat === '3. Satz' ? 3 : 2;
+  const phLabel = ds.phase==='matchtb' ? 'Match-Tiebreak' : ds.phase==='tiebreak' ? 'Tiebreak' : `Satz ${Math.min(ds.currentSet,maxSet)} · Doppel`;
+  document.getElementById('phase-label').textContent = phLabel;
+  const banner = document.getElementById('phase-banner');
+  if (ds.phase==='matchtb') { banner.textContent='Match-Tiebreak · Bis 10 · Seitenwechsel bei 6'; banner.className='phase-banner matchtb'; }
+  else if (ds.phase==='tiebreak') { banner.textContent='Tiebreak · Bis 7 · 2 Punkte Abstand'; banner.className='phase-banner tiebreak'; }
+  else {
+    const ein = (ds.points.home === 3 && ds.points.guest === 3)
+      ? (ds.advantage ? ' · Vorteil' : ' · Einstand')
+      : '';
+    banner.textContent = `Satz ${Math.min(ds.currentSet,maxSet)} · Min. 6 Spiele · 2 Vorsprung${ein}`;
+    banner.className = 'phase-banner normal';
+  }
+
+  const showSideBanner = (ds.phase==='set'||ds.phase==='tiebreak') && ds.gamesInSet % 2 === 1;
+  document.getElementById('side-banner').classList.toggle('visible', showSideBanner);
+
+  // Player slot display
+  const servSide = ds.pointInGame % 2 === 0 ? 'right' : 'left';
+  const partnerSide = servSide === 'right' ? 'left' : 'right';
+
+  const slotSidesForTeam = (team) => {
+    const sides = team === 'home' ? { p1:'right', p2:'left' } : { p1:'left', p2:'right' };
+    if (ds.visualSwapped) return { p1: sides.p2, p2: sides.p1 };
+    return sides;
+  };
+  const slotLabel = (slotNum, tennisSide) => {
+    const word = tennisSide === 'right' ? 'Deuce' : 'Ad';
+    return slotNum === 1 ? `◀ ${word}` : `${word} ▶`;
+  };
+
+  ['home','guest'].forEach(team => {
+    const isServing = srv[0] === team;
+    const p1id = team === 'home' ? 'h1' : 'g1';
+    const p2id = team === 'home' ? 'h2' : 'g2';
+    let p1side, p2side, p1server = false, p2server = false;
+    const slots = slotSidesForTeam(team);
+
+    if (isServing) {
+      const serverIdx = srv[1];
+      if (serverIdx === 0) { p1side = servSide; p1server = true; p2side = partnerSide; }
+      else { p2side = servSide; p2server = true; p1side = partnerSide; }
+    } else {
+      const recvTeam = team;
+      const recvIdx0Side = ds.recvSides[0];
+      p1side = recvIdx0Side;
+      p2side = recvIdx0Side === 'right' ? 'left' : 'right';
+    }
+
+    document.getElementById(`dbl-${p1id}-slot`).classList.toggle('is-server', p1server);
+    document.getElementById(`dbl-${p2id}-slot`).classList.toggle('is-server', p2server);
+    document.getElementById(`dbl-${p1id}-name`).textContent = ds.names[team][0];
+    document.getElementById(`dbl-${p2id}-name`).textContent = ds.names[team][1];
+    document.getElementById(`dbl-${p1id}-pos`).textContent = slotLabel(1, slots.p1);
+    document.getElementById(`dbl-${p2id}-pos`).textContent = slotLabel(2, slots.p2);
+    document.getElementById(`dbl-${p1id}-serve`).style.display = p1server ? '' : 'none';
+    document.getElementById(`dbl-${p2id}-serve`).style.display = p2server ? '' : 'none';
+
+    // Serve info: sichtbar nur beim aufschlagenden Team (.serving, siehe setServeHint)
+    const serverName = ds.names[srv[0]][srv[1]];
+    setServeHint(document.getElementById(`dbl-${team}-serve-info`), ds.pointInGame,
+      `🎾 ${serverName} schlägt von`);
+  });
+
+  document.getElementById('menu-score-text').textContent =
+    `${ds.names.home.join('/')} (Heim) ${ds.sets.home}:${ds.sets.guest} ${ds.names.guest.join('/')} (Gast)\nSpiele: ${ds.games.home}:${ds.games.guest}\nAufschlag: Team ${ds.servingTeam === 'home' ? 'Heim' : 'Gast'}`;
+}
+
+// ── Service Worker ─────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').catch(err => {
+    console.log('SW registration failed:', err);
+  });
+}
+</script>
+</body>
+</html>

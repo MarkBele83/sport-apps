@@ -1,60 +1,70 @@
-# BTV U9 Kleinfeld Score
+# Score Apps für Tennis
 
-Tennis-Scoring-App für BTV/DTB U9 Turniere — kostenlos, offline, ohne Anmeldung.
+Zähl-Apps für den Tennisplatz als Web-Apps (PWA): kostenlos, ohne Werbung, ohne Anmeldung.
 
-## Features
+Startseite: <https://markbele83.github.io/sport-apps/>
 
-- ✅ **Offline-fähig** — funktioniert vollständig ohne Internetverbindung
-- ✅ **Einfache Bedienung** — optimiert für den Tennisplatz
-- ✅ **Automatische Berechnung** — Punkte, Spiele, Sätze nach BTV-Regeln
-- ✅ **PDF-Export** — Ergebnisse ausdrucken oder teilen
-- ✅ **Kostenlos & Open Source** — Hosting über GitHub Pages
+## Apps
+
+| App | Stand | iPhone und iPad | Android |
+| --- | --- | --- | --- |
+| U9 Kleinfeld (BTV/DTB) | Version 1.8 | [öffnen](https://markbele83.github.io/sport-apps/tennis-score/ios/) | [öffnen](https://markbele83.github.io/sport-apps/tennis-score/android/) |
+| Erwachsene | Version 1.2 | [öffnen](https://markbele83.github.io/sport-apps/tennis-score-adult/ios/) | [öffnen](https://markbele83.github.io/sport-apps/tennis-score-adult/android/) |
+| U10 | in Arbeit | – | – |
+| Padel | vielleicht später | – | – |
+
+Beide fertigen Apps zählen Einzel und Doppel, zeigen Aufschlag und Seitenwechsel, haben einen Regelguide und geben das Ergebnis über den Druckdialog als PDF aus.
 
 ## Installation
 
-### iPhone/iPad (iOS)
+- **iPhone und iPad:** App in Safari öffnen, „Teilen“, dann „Zum Home-Bildschirm“.
+- **Android:** App in Chrome öffnen, Menü ⋮, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.
 
-1. Safari öffnen: [https://markbele83.github.io/sport-apps/tennis-score/ios/](https://markbele83.github.io/sport-apps/tennis-score/ios/)
-2. Teilen-Symbol (↗) antippen
-3. „Zum Home-Bildschirm" wählen
-4. App ist jetzt wie eine native App nutzbar
+Die Apps laufen auch ohne Netz. Am besten jede vor dem Spieltag einmal mit Netz öffnen.
 
-### Android
+## Daten
 
-1. Chrome öffnen: [https://markbele83.github.io/sport-apps/tennis-score/android/](https://markbele83.github.io/sport-apps/tennis-score/android/)
-2. Menü (⋮) antippen
-3. „Zum Startbildschirm hinzufügen" wählen
-4. App ist jetzt wie eine native App nutzbar
+- Namen und Spielstand werden nicht übertragen, aber auch nicht gespeichert: Wird die App neu geladen oder beendet, ist der Stand weg.
+- Keine Konten, Cookies oder Messung.
+- Die Apps laden ihre Schriften von Google Fonts. Die Startseite lädt nichts von Dritten.
 
-## Offline-Nutzung
+## Aufbau
 
-Die App funktioniert vollständig offline:
+```text
+index.html             Startseite
+seite/                 Stile, Schrift, Bildschirmfotos und QR-Code der Startseite
+skripte/ball.py       rechnet den Tennisball der Startseite (Blender)
+shared/design.css      gemeinsames Design der Apps
+tennis-score/          U9 (ios/, android/)
+tennis-score-adult/    Erwachsene (ios/, android/)
+icon.png               App-Symbol
+```
 
-- Alle Daten werden **lokal im Gerät gespeichert**
-- Keine Internetverbindung notwendig
-- Service Worker ermöglicht Offline-Funktionalität
-- Ideal für den Tennisplatz ohne Mobilfunknetz
+GitHub Pages liefert den Stand von `main` direkt aus, es gibt keinen Build. Zum Ansehen am Rechner:
 
-## Datenschutz
+```bash
+python3 -m http.server
+```
 
-- ✅ **Keine Datenübertragung** — alle Daten bleiben auf deinem Gerät
-- ✅ **Keine Anmeldung** — keine Konten oder Logins nötig
-- ✅ **Keine Tracker** — keine Analytics oder Werbung
-- ✅ **Lokal gespeichert** — Browser-Cache speichert Daten zwischen den Starts
+## Neue App ergänzen
+
+1. Ordner anlegen (zum Beispiel `tennis-score-u10/`) mit `ios/` und `android/`, je `index.html`, `manifest.json` und `service-worker.js`.
+2. Im Service Worker einen eigenen Namensanfang für `CACHE_NAME` vergeben und beim Aktivieren nur Caches mit diesem Anfang löschen, sonst verlieren die anderen Apps ihren Offline-Speicher.
+3. In `index.html` die Karte im Abschnitt „Welche App?“ von `bald` auf zwei Knöpfe umstellen, Fragen und Marken prüfen, Bildschirmfotos in `seite/medien/` ergänzen (nur mit erfundenen Namen).
+4. Die Tabelle oben anpassen.
+
+Bei neuen Versionen die Nummer in der App, im `CACHE_NAME`, auf der Startseite und hier ändern.
+
+## KI-Nutzung
+
+Die Apps, die Startseite, die Grafiken und die Texte (auch die Regeltexte) sind mit Unterstützung von KI entstanden. Sie können Fehler enthalten; verbindlich ist die aktuelle Ausschreibung.
 
 ## Lizenz
 
-Diese App ist kostenlos und open source. Sie darf frei für private, nicht-kommerzielle Zwecke genutzt werden.
+Kostenlos für private, nicht-kommerzielle Nutzung. Nutzung ohne Gewähr. Kein offizielles Angebot von BTV oder DTB. Die Schrift Bebas Neue in `seite/schrift/` steht unter der [SIL Open Font License](seite/schrift/OFL.txt).
 
 © 2026 Markus Ströbele
 
-Nutzung ohne Gewähr. Nur für private, nicht-kommerzielle Nutzung.
+## Rückmeldung
 
-## Support
-
-Fragen oder Probleme? Schreibe ein Issue auf GitHub:
-[github.com/MarkBele83/sport-apps](https://github.com/MarkBele83/sport-apps)
-
----
-
-**Hosting:** GitHub Pages · **Version:** 1.7 · **BTV Südbayern 2026**
+Fehler und Wünsche gern als [GitHub Issue](https://github.com/MarkBele83/sport-apps/issues).

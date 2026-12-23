@@ -6,7 +6,7 @@ Offene Punkte und zurückgestellte Features für die Tennis-Score-App.
 
 ### Status
 
-Zurückgestellt mit Version 1.3 (2026-05-17). Vollständig entfernt aus beiden Plattform-Dateien (`btv_u9_score_android.html`, `btv_u9_score_ios.html`), Stand zuvor: Version 1.2.
+Zurückgestellt mit Version 1.3 (2026-05-17). Vollständig entfernt aus beiden Plattform-Dateien (`android/`, `ios/`), Stand zuvor: Version 1.2.
 
 ### Begründung
 

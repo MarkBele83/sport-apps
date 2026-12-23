@@ -35,7 +35,7 @@ body {
 #setup {
   background: #ffffff;
   padding: 20px 20px 16px;
-  gap: 12px; align-items: center; justify-content: center; overflow-y: auto;
+  gap: 12px; align-items: center; overflow-y: auto;
 }
 
 .logo { text-align: center; }
@@ -104,6 +104,11 @@ body {
   box-shadow: 0 4px 14px rgba(30,100,60,0.2);
 }
 .btn-start:active { opacity: 0.88; transform: scale(0.98); }
+
+/* senkrecht zentriert, ohne oben abzuschneiden, wenn der Inhalt höher als der Bildschirm ist */
+#setup > :first-child, #winner > :first-child { margin-top: auto; }
+#setup > :last-child, #winner > :last-child { margin-bottom: auto; }
+#setup > *, #winner > * { flex-shrink: 0; }
 
 /* ══════════ INSTALLATION MODAL ══════════ */
 .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; }
@@ -259,7 +264,7 @@ body {
 /* ══════════ WINNER ══════════ */
 #winner {
   background: linear-gradient(160deg, #e0f2e8 0%, #f4f8f5 100%);
-  align-items: center; justify-content: center; padding: 28px 24px; gap: 14px; text-align: center; overflow-y: auto;
+  align-items: center; padding: 28px 24px; gap: 14px; text-align: center; overflow-y: auto;
 }
 #winner .trophy { font-size: 60px; animation: bounce 1s ease infinite alternate; }
 @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }

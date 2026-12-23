@@ -1,214 +1,213 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#2e7d52">
-  <link rel="manifest" href="tennis-score/ios/manifest.json">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232e7d52' width='192' height='192'/><text x='50%' y='50%' font-size='120' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central' font-family='Arial'>S</text></svg>">
-  <title>Tennis Score Apps · BTV</title>
-  <style>
-    .app-section { margin-bottom: 32px; }
-    .app-section-label {
-      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
-      opacity: 0.6; margin-bottom: 10px;
-    }
-    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.2); margin: 28px 0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #2e7d52 0%, #1a6b40 100%);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      color: white;
-    }
-    .container {
-      text-align: center;
-      max-width: 500px;
-    }
-    .logo {
-      font-size: 80px;
-      margin-bottom: 20px;
-      line-height: 1;
-    }
-    h1 {
-      font-size: 32px;
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-    .subtitle {
-      font-size: 16px;
-      opacity: 0.9;
-      margin-bottom: 40px;
-      line-height: 1.5;
-    }
-    .button-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 30px;
-    }
-    .button {
-      padding: 14px 20px;
-      border-radius: 12px;
-      border: none;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .button.primary {
-      background: white;
-      color: #2e7d52;
-    }
-    .button.primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-    }
-    .button.secondary {
-      background: rgba(255,255,255,0.2);
-      color: white;
-      border: 2px solid white;
-    }
-    .button.secondary:hover {
-      background: rgba(255,255,255,0.3);
-    }
-    .info {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 20px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .version {
-      margin-top: 40px;
-      font-size: 12px;
-      opacity: 0.7;
-    }
-    .sponsor {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 20px;
-      font-size: 14px;
-      line-height: 1.8;
-      text-align: center;
-    }
-    .sponsor a {
-      color: white;
-      text-decoration: underline;
-      opacity: 0.9;
-    }
-    .sponsor a:hover { opacity: 1; }
-    .device-indicator {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 8px 16px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a6b40">
+<title>Score Apps für Tennis – mitzählen am Platz</title>
+<meta name="description" content="Kostenlose Zähl-Apps für Tennis am iPhone und Android: U9 Kleinfeld und Erwachsene, Einzel und Doppel. Ohne Werbung, ohne Anmeldung.">
+<meta property="og:title" content="Score Apps für Tennis">
+<meta property="og:description" content="Zähl-Apps für Tennis: U9 Kleinfeld und Erwachsene. Kostenlos, ohne Werbung.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://markbele83.github.io/sport-apps/">
+<meta property="og:image" content="https://markbele83.github.io/sport-apps/seite/medien/vorschau.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="seite/seite.css">
 </head>
 <body>
-  <div class="container">
-    <div class="logo">🎾</div>
-    <h1>Tennis Score Apps</h1>
-    <div class="subtitle">
-      Scoring-Apps für Tennis · BTV/DTB
-    </div>
-
-    <div class="device-indicator" id="deviceIndicator">
-      Automatische Erkennung lädt...
-    </div>
-
-    <!-- U9 App -->
-    <div class="app-section">
-      <div class="app-section-label">BTV U9 Kleinfeld</div>
-      <div class="button-group">
-        <a href="tennis-score/ios/" class="button primary">
-          🍎 iOS · U9 Kleinfeld Score
-        </a>
-        <a href="tennis-score/android/" class="button secondary">
-          🤖 Android · U9 Kleinfeld Score
-        </a>
-      </div>
-    </div>
-
-    <div class="info">
-      App-Version auswählen, öffnen und dann installieren:<br><br>
-      <strong>💡 iPhone (Safari):</strong><br>
-      Teilen-Symbol (⬆️) → „Zum Home-Bildschirm hinzufügen"<br><br>
-      <strong>💡 Android (Chrome):</strong><br>
-      Menü (⋮) → „Zum Startbildschirm hinzufügen" → „Installieren"
-    </div>
-
-    <div class="sponsor">
-      💜 <strong>Gefällt dir die App?</strong><br>
-      <a href="https://github.com/sponsors/MarkBele83">GitHub Sponsoring</a><br>
-      PayPal: <a href="mailto:msi@posteo.de">msi@posteo.de</a>
-    </div>
-
-    <div class="info" style="margin-top:20px;font-size:12px;opacity:0.85;">
-      🔒 Nur für private, nicht-kommerzielle Nutzung · ⚠️ Nutzung ohne Gewähr<br>
-      💬 Feedback und Fehlerberichte willkommen:<br>
-      <a href="https://github.com/MarkBele83/sport-apps/issues" style="color:white;">GitHub Issues</a>
-    </div>
-
-    <div class="version">
-      U9 v1.7 · Erwachsene v1.1 · Powered by GitHub Pages
-    </div>
+<header class="held">
+  <img class="figur" src="seite/medien/ball.webp" alt="">
+  <div>
+    <h1>Score Apps für Tennis</h1>
+    <p class="satz">Du schaust aufs Spiel, die App merkt sich den Stand – samt Aufschlag und Seitenwechsel.</p>
+    <p class="marken"><span>U9 und Erwachsene</span><span>Kostenlos</span><span>Ohne Werbung</span><span>Einzel und Doppel</span></p>
+    <p><a class="knopf" href="#apps">App wählen</a> <a class="knopf zweit" href="#bilder">Bilder ansehen</a></p>
   </div>
+</header>
 
-  <script>
-    // Registriere Service Worker für Offline-Unterstützung
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('tennis-score/ios/service-worker.js')
-        .then(reg => {
-          console.log('Service Worker registered:', reg);
-        })
-        .catch(err => {
-          console.log('Service Worker registration failed:', err);
-        });
-    }
+<nav aria-label="Abschnitte"><a href="#apps">Apps</a><a href="#info">Gut zu wissen</a><a href="#holen">Installieren</a><a href="#bilder">Bilder</a><a href="#fragen">Fragen</a></nav>
 
-    // Erkenne das Gerät und zeige Hinweis
-    function detectDevice() {
-      const ua = navigator.userAgent;
-      const isIOS = /iPad|iPhone|iPod/.test(ua);
-      const isAndroid = /Android/.test(ua);
-      const indicator = document.getElementById('deviceIndicator');
+<main>
+<!-- Neue App: eine Karte kopieren. Solange sie nicht fertig ist: class="tafel bald" und statt der Knöpfe ein Status. -->
+<section id="apps">
+  <h2>Welche App?</h2>
+  <div class="karten apps">
+    <article class="tafel">
+      <p class="art">Tennis · Kinder</p>
+      <h3>U9 Kleinfeld</h3>
+      <p>Nach BTV-Regeln: Kurzsätze, No-Ad, Match-Tiebreak. Mit Regelguide für Eltern.</p>
+      <p class="wahl"><a class="knopf" data-system="ios" href="tennis-score/ios/">iPhone &amp; iPad</a> <a class="knopf" data-system="android" href="tennis-score/android/">Android</a></p>
+      <p class="stand">Version 1.8</p>
+    </article>
+    <article class="tafel">
+      <p class="art">Tennis · Erwachsene</p>
+      <h3>Erwachsene</h3>
+      <p>Einstand und Vorteil, Sätze bis 6, Tiebreak. Dritter Satz oder Match-Tiebreak.</p>
+      <p class="wahl"><a class="knopf" data-system="ios" href="tennis-score-adult/ios/">iPhone &amp; iPad</a> <a class="knopf" data-system="android" href="tennis-score-adult/android/">Android</a></p>
+      <p class="stand">Version 1.2</p>
+    </article>
+    <article class="tafel bald">
+      <p class="art">Tennis · Kinder</p>
+      <h3>U10</h3>
+      <p>Eine eigene App für die U10-Spiele, so bedienbar wie die U9-App.</p>
+      <p class="status">In Arbeit</p>
+    </article>
+    <article class="tafel bald">
+      <p class="art">Padel</p>
+      <h3>Padel</h3>
+      <p>Mitzählen auch auf dem Padel-Platz.</p>
+      <p class="status">Vielleicht später</p>
+    </article>
+  </div>
+</section>
 
-      if (isIOS) {
-        indicator.textContent = '📱 iPhone/iPad erkannt';
-        // Bei iOS automatisch zur iOS-Version weiterleiten (optional)
-      } else if (isAndroid) {
-        indicator.textContent = '🤖 Android erkannt';
-        // Bei Android automatisch zur Android-Version weiterleiten (optional)
-      } else {
-        indicator.textContent = '💻 Browser (Desktop)';
-      }
-    }
+<section id="info">
+  <h2>Gut zu wissen</h2>
+  <div class="karten">
+    <article class="tafel"><h3>Am Platz</h3><p>Auf die Spielfeldhälfte tippen zählt den Punkt. „Rückgängig“ nimmt ihn zurück. Die App zeigt, wer von welcher Seite aufschlägt und wann gewechselt wird.</p></article>
+    <article class="tafel"><h3>Nach dem Match</h3><p>Das Ergebnis lässt sich über den Druckdialog als PDF sichern oder teilen.</p></article>
+    <article class="tafel"><h3>Daten und Kosten</h3><p>Kostenlos, ohne Werbung, Käufe oder Anmeldung. Namen und Spielstand werden nicht übertragen.</p></article>
+  </div>
+  <div class="tafel ehrlich">
+    <h3>Bitte beachten</h3>
+    <ul>
+      <li>Der Spielstand wird nicht gespeichert. Wird die App neu geladen oder vom Handy beendet, ist er weg.</li>
+      <li>Die Apps laufen nur im Hochformat.</li>
+      <li>Apps und Texte sind mit Unterstützung von KI entstanden und können Fehler enthalten, auch in den Regeltexten.</li>
+      <li>Ein privates Hobbyprojekt ohne Gewähr, kein offizielles Angebot von BTV oder DTB. Verbindlich ist die aktuelle Ausschreibung.</li>
+    </ul>
+  </div>
+</section>
 
-    detectDevice();
+<section id="holen">
+  <h2>Auf den Startbildschirm</h2>
+  <p class="mitte">Kein App Store nötig. Zuerst oben die App öffnen, dann:</p>
+  <div class="karten systeme">
+    <article class="tafel" data-system="ios">
+      <h3>iPhone und iPad</h3>
+      <ol>
+        <li>Die App in Safari öffnen.</li>
+        <li>Auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.</li>
+        <li>Mit „Hinzufügen“ bestätigen und über das neue Symbol starten.</li>
+      </ol>
+    </article>
+    <article class="tafel" data-system="android">
+      <h3>Android</h3>
+      <ol>
+        <li>Die App in Chrome öffnen.</li>
+        <li>Im Menü ⋮ „App installieren“ oder „Zum Startbildschirm hinzufügen“.</li>
+        <li>Über das neue Symbol starten.</li>
+      </ol>
+    </article>
+  </div>
+</section>
 
-    // Debug: Logging
-    console.log('BTV Score App loaded');
-    console.log('Service Worker support:', 'serviceWorker' in navigator);
-    console.log('PWA manifest:', document.querySelector('link[rel="manifest"]')?.href);
-  </script>
+<section id="bilder">
+  <h2>So sieht es aus</h2>
+  <div class="galerie">
+    <figure><img loading="lazy" src="seite/medien/u9-start.jpg" alt="U9-App: Namen und erster Aufschlag"><figcaption>U9: Namen eintragen</figcaption></figure>
+    <figure><img loading="lazy" src="seite/medien/u9-spiel.jpg" alt="U9-App: laufendes Spiel mit Seitenwechsel"><figcaption>U9: im Spiel</figcaption></figure>
+    <figure><img loading="lazy" src="seite/medien/u9-regeln.jpg" alt="U9-App: Regelguide"><figcaption>U9: Regelguide</figcaption></figure>
+    <figure><img loading="lazy" src="seite/medien/erw-start.jpg" alt="Erwachsenen-App: Namen, Aufschlag und dritter Satz"><figcaption>Erwachsene: vor dem Match</figcaption></figure>
+    <figure><img loading="lazy" src="seite/medien/erw-spiel.jpg" alt="Erwachsenen-App: laufendes Spiel"><figcaption>Erwachsene: im Spiel</figcaption></figure>
+    <figure><img loading="lazy" src="seite/medien/erw-regeln.jpg" alt="Erwachsenen-App: Regelguide"><figcaption>Erwachsene: Regelguide</figcaption></figure>
+  </div>
+</section>
+
+<section id="fragen">
+  <h2>Häufige Fragen</h2>
+  <details class="tafel"><summary>Kostet das etwas?</summary><p>Nein. Keine Werbung, keine Käufe, kein Abo.</p></details>
+  <details class="tafel"><summary>Braucht es Internet?</summary><p>Zum ersten Öffnen ja, danach läuft die App auch ohne Netz. Am besten vor dem Spieltag einmal mit Netz öffnen.</p></details>
+  <details class="tafel"><summary>iPhone- oder Android-Version?</summary><p>Die passende zu deinem Gerät. Gezählt wird in beiden gleich, nur die Anleitung zum Installieren unterscheidet sich.</p></details>
+  <details class="tafel"><summary>Kann man Doppel zählen?</summary><p>Ja, beide Apps haben Einzel und Doppel.</p></details>
+  <details class="tafel"><summary>Ich habe einen Fehler gefunden oder einen Wunsch.</summary><p>Gern als <a href="https://github.com/MarkBele83/sport-apps/issues">GitHub Issue</a>.</p></details>
+</section>
+
+<section id="teilen" class="teilen">
+  <img src="seite/medien/qr.svg" alt="QR-Code zu dieser Seite">
+  <div>
+    <h2>Weitersagen</h2>
+    <p>Mit der Kamera den Code scannen und die Seite auf dem Handy öffnen.</p>
+    <button class="knopf" type="button" id="teile">Link teilen</button>
+    <span role="status" id="geteilt"></span>
+  </div>
+</section>
+
+<section id="danke" class="mitte">
+  <h2>Gefällt dir die App?</h2>
+  <p><a class="knopf zweit" href="https://github.com/sponsors/MarkBele83">GitHub Sponsoring</a></p>
+  <p>PayPal: <a href="mailto:msi@posteo.de">msi@posteo.de</a></p>
+</section>
+</main>
+
+<dialog id="schau" aria-label="Bild in groß">
+  <button type="button" class="zu" aria-label="Schließen">✕</button>
+  <button type="button" class="zurueck" aria-label="Vorheriges Bild">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button type="button" class="vor" aria-label="Nächstes Bild">›</button>
+</dialog>
+
+<footer>
+  <section id="lizenzen">
+    <h2>Lizenzen</h2>
+    <p>Nur für private, nicht-kommerzielle Nutzung. Nutzung ohne Gewähr. <a href="https://github.com/MarkBele83/sport-apps">Quellcode auf GitHub</a></p>
+    <p>Die Apps, diese Seite, die Grafiken und die Texte sind mit Unterstützung von KI entstanden.</p>
+    <p>Schrift Bebas Neue: <a href="seite/schrift/OFL.txt">SIL Open Font License</a>.</p>
+  </section>
+  <section id="datenschutz">
+    <h2>Datenschutz</h2>
+    <p>Diese Seite setzt keine Cookies, misst nichts und lädt nichts von Dritten. Sie liegt bei GitHub Pages; GitHub speichert beim Aufruf technische Daten wie die IP-Adresse (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>). Die Apps laden ihre Schriften von Google Fonts, dabei erfährt Google die IP-Adresse.</p>
+  </section>
+</footer>
+<script>
+  // Die zum Gerät passenden Knöpfe und die passende Anleitung hervorheben. iPads melden sich als Mac.
+  const a = navigator.userAgent;
+  const system = /iPad|iPhone|iPod/.test(a) || (/Macintosh/.test(a) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(a) ? 'android' : null;
+  if (system) {
+    document.querySelectorAll('.wahl [data-system]').forEach((k) => k.classList.toggle('zweit', k.dataset.system !== system));
+    const meins = document.querySelector(`.systeme [data-system="${system}"]`);
+    meins.classList.add('meins');
+    meins.parentElement.prepend(meins);
+  }
+
+  const schau = document.getElementById('schau');
+  const bilder = [...document.querySelectorAll('.galerie figure')];
+  let nr = 0;
+  const zeige = (n) => {
+    nr = (n + bilder.length) % bilder.length;
+    const quelle = bilder[nr].querySelector('img');
+    Object.assign(schau.querySelector('img'), { src: quelle.src, alt: quelle.alt });
+    schau.querySelector('figcaption').textContent = `${bilder[nr].querySelector('figcaption').textContent} (${nr + 1} von ${bilder.length})`;
+  };
+  bilder.forEach((figur, i) => {
+    const bild = figur.querySelector('img');
+    const knopf = document.createElement('button');
+    knopf.type = 'button';
+    knopf.className = 'bildknopf';
+    knopf.setAttribute('aria-label', `${figur.textContent.trim()}, groß ansehen`);
+    bild.before(knopf);
+    knopf.append(bild);
+    knopf.onclick = () => { zeige(i); schau.showModal(); };
+  });
+  schau.querySelector('.zu').onclick = () => schau.close();
+  schau.querySelector('.zurueck').onclick = () => zeige(nr - 1);
+  schau.querySelector('.vor').onclick = () => zeige(nr + 1);
+  schau.onclick = (e) => { if (e.target === schau) schau.close(); };
+  schau.onkeydown = (e) => { if (e.key === 'ArrowLeft') zeige(nr - 1); if (e.key === 'ArrowRight') zeige(nr + 1); };
+  // Am Handy blättert man mit dem Finger.
+  let start = null;
+  schau.ontouchstart = (e) => (start = e.changedTouches[0].clientX);
+  schau.ontouchend = (e) => { const weg = e.changedTouches[0].clientX - start; if (Math.abs(weg) > 40) zeige(nr + (weg < 0 ? 1 : -1)); };
+
+  document.getElementById('teile').onclick = async () => {
+    const url = 'https://markbele83.github.io/sport-apps/';
+    try {
+      if (navigator.share) await navigator.share({ title: 'Score Apps für Tennis', url });
+      else { await navigator.clipboard.writeText(url); document.getElementById('geteilt').textContent = 'Link kopiert.'; }
+    } catch {}
+  };
+</script>
 </body>
 </html>
